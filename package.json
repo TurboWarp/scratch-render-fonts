@@ -4,10 +4,11 @@
   "description": "",
   "main": "./src/index.js",
   "author": "Thomas Weber",
+  "license": "Apache-2.0 AND OFL-1.1",
   "homepage": "https://github.com/TurboWarp/scratch-render-fonts#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TurboWarp/scratch-render-fonts.git"
+    "url": "git+https://github.com/TurboWarp/scratch-render-fonts.git"
   },
   "scripts": {
     "test": "npm run test:lint && npm run test:unit",
