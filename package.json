@@ -1,22 +1,17 @@
 {
-  "name": "scratch-render-fonts",
+  "name": "@turbowarp/scratch-render-fonts",
   "version": "1.0.0",
   "description": "",
   "main": "./src/index.js",
-  "author": "Massachusetts Institute of Technology",
-  "homepage": "https://github.com/scratchfoundation/scratch-render-fonts#readme",
+  "author": "Thomas Weber",
+  "homepage": "https://github.com/TurboWarp/scratch-render-fonts#readme",
   "repository": {
     "type": "git",
-    "url": "https://git@github.com/scratchfoundation/scratch-render-fonts.git"
+    "url": "https://github.com/TurboWarp/scratch-render-fonts.git"
   },
   "scripts": {
     "lint": "eslint .",
     "test": "npm run lint"
-  },
-  "config": {
-    "commitizen": {
-      "path": "cz-conventional-changelog"
-    }
   },
   "dependencies": {
     "base64-loader": "1.0.0"
