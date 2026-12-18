@@ -64,7 +64,6 @@ global.document = {
 
 const freshModule = () => {
     delete require.cache[require.resolve('../src/index.js')];
-    // eslint-disable-next-line global-require
     return require('../src/index.js');
 };
 

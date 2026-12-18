@@ -10,13 +10,13 @@
     "url": "https://github.com/TurboWarp/scratch-render-fonts.git"
   },
   "scripts": {
-    "lint": "eslint .",
-    "test": "npm run lint && npm run test:unit",
+    "test": "npm run test:lint && npm run test:unit",
+    "test:lint": "eslint",
     "test:unit": "node --test test/"
   },
   "devDependencies": {
-    "babel-eslint": "^8.1.2",
-    "eslint": "^4.14.0",
-    "eslint-config-scratch": "^5.0.0"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
   }
 }

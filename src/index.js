@@ -2,7 +2,6 @@ const FONTS = {};
 
 // Lazy so that Node can load this module without a .woff2 loader.
 const getFontSources = () => ({
-    /* eslint-disable global-require */
     'Sans Serif': require('./NotoSans-Medium.woff2'),
     'Serif': require('./SourceSerifPro-Regular.woff2'),
     'Handwriting': require('./handlee-regular.woff2'),
@@ -10,7 +9,6 @@ const getFontSources = () => ({
     'Curly': require('./Griffy-Regular.woff2'),
     'Pixel': require('./Grand9K-Pixel.woff2'),
     'Scratch': require('./ScratchSavers_b2.woff2')
-    /* eslint-enable global-require */
 });
 
 const toURL = source => {
@@ -39,7 +37,6 @@ const loadFont = (fontName, source) => fetch(toURL(source))
         FONTS[fontName] = `@font-face{font-family:"${fontName}";src:url("${url}");}`;
     })
     .catch(err => {
-        // eslint-disable-next-line no-console
         console.error(`Cannot load font: ${fontName}`, err);
     });
 
@@ -83,7 +80,6 @@ const loadFonts = () => {
             })
             .then(() => {})
             .catch(err => {
-                // eslint-disable-next-line no-console
                 console.error('Cannot load fonts', err);
             });
     }
