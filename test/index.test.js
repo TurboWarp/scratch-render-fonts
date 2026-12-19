@@ -63,7 +63,11 @@ global.document = {
 };
 
 const freshModule = () => {
-    delete require.cache[require.resolve('../src/index.js')];
+    for (const key of Object.keys(require.cache)) {
+        if (key.startsWith(SRC)) {
+            delete require.cache[key];
+        }
+    }
     return require('../src/index.js');
 };
 
@@ -113,7 +117,7 @@ test('loadFonts adds one style tag in a stable order and waits for each font', a
         .map(name => getFonts()[name])
         .join('');
     assert.equal(styleTags[0].textContent, expectedCSS);
-    assert.deepEqual(loadedFonts, Object.keys(FONT_FILES).map(name => `12px ${name}`));
+    assert.deepEqual(loadedFonts, Object.keys(FONT_FILES).map(name => `12px "${name}"`));
 });
 
 test('loadFonts only fetches once', async () => {
@@ -150,6 +154,16 @@ test('accepts loaders that export an ES module default', async () => {
     assert.ok(fetchCalls.every(url => url.startsWith('/static/')));
 });
 
+test('uses data: URLs from the loader without fetching them', async () => {
+    woff2Export = url => `data:font/woff2;base64,${fs.readFileSync(path.join(SRC, path.basename(url))).toString('base64')}`;
+    const getFonts = freshModule();
+    await getFonts.loadFonts();
+    assert.equal(fetchCalls.length, 0);
+    for (const [fontName, file] of Object.entries(FONT_FILES)) {
+        assert.ok(getFonts()[fontName].includes(fs.readFileSync(path.join(SRC, file)).toString('base64')));
+    }
+});
+
 test('a font that fails to load is skipped', async t => {
     failingFile = 'Knewave.woff2';
     const errors = [];
@@ -159,5 +173,6 @@ test('a font that fails to load is skipped', async t => {
     assert.equal('Marker' in getFonts(), false);
     assert.equal(Object.keys(getFonts()).length, Object.keys(FONT_FILES).length - 1);
     assert.equal(errors.length, 1);
-    assert.match(errors[0][0], /Marker/);
+    assert.equal(errors[0][0], 'Cannot load font: Marker');
+    assert.equal(errors[0][1].message, 'HTTP status 404 for /static/Knewave.woff2');
 });

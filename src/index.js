@@ -25,20 +25,23 @@ const readAsDataURL = blob => new Promise((resolve, reject) => {
     fr.readAsDataURL(blob);
 });
 
-const loadFont = (fontName, source) => fetch(toURL(source))
-    .then(res => {
-        if (!res.ok) {
-            throw new Error(`HTTP status ${res.status}`);
+const loadFont = async (fontName, source) => {
+    const url = toURL(source);
+    try {
+        let dataURL = url;
+        if (!url.startsWith('data:')) {
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error(`HTTP status ${res.status} for ${url}`);
+            }
+            const buffer = await res.arrayBuffer();
+            dataURL = await readAsDataURL(new Blob([buffer], {type: 'font/woff2'}));
         }
-        return res.arrayBuffer();
-    })
-    .then(buffer => readAsDataURL(new Blob([buffer], {type: 'font/woff2'})))
-    .then(url => {
-        FONTS[fontName] = `@font-face{font-family:"${fontName}";src:url("${url}");}`;
-    })
-    .catch(err => {
+        FONTS[fontName] = `@font-face{font-family:"${fontName}";src:url("${dataURL}");}`;
+    } catch (err) {
         console.error(`Cannot load font: ${fontName}`, err);
-    });
+    }
+};
 
 const addFontsToDocument = fontNames => {
     if (document.getElementById('scratch-font-styles')) {
@@ -57,31 +60,27 @@ const addFontsToDocument = fontNames => {
     parent.insertBefore(documentStyleTag, parent.firstChild);
 };
 
-const waitForFontsToLoad = () => {
-    const promises = [];
+const waitForFontsToLoad = async () => {
     if (document.fonts && document.fonts.load) {
-        for (const fontName of Object.keys(FONTS)) {
-            promises.push(document.fonts.load(`12px ${fontName}`));
-        }
+        await Promise.all(Object.keys(FONTS).map(fontName => document.fonts.load(`12px "${fontName}"`)));
     }
-    return Promise.all(promises);
 };
 
 let loadPromise = null;
 
 const loadFonts = () => {
     if (!loadPromise) {
-        const sources = getFontSources();
-        const fontNames = Object.keys(sources);
-        loadPromise = Promise.all(fontNames.map(fontName => loadFont(fontName, sources[fontName])))
-            .then(() => {
+        loadPromise = (async () => {
+            try {
+                const sources = getFontSources();
+                const fontNames = Object.keys(sources);
+                await Promise.all(fontNames.map(fontName => loadFont(fontName, sources[fontName])));
                 addFontsToDocument(fontNames);
-                return waitForFontsToLoad();
-            })
-            .then(() => {})
-            .catch(err => {
+                await waitForFontsToLoad();
+            } catch (err) {
                 console.error('Cannot load fonts', err);
-            });
+            }
+        })();
     }
     return loadPromise;
 };
